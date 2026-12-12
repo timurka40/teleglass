@@ -1,0 +1,311 @@
+
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b132b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TeleGlass SMS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;overflow:hidden;background:radial-gradient(circle at 20% 15%,#16325c 0%,#0b132b 50%,#050811 100%)}
+.orb{position:fixed;border-radius:50%;filter:blur(65px);opacity:.55;z-index:0;pointer-events:none}
+.o1{width:240px;height:240px;background:#00e5ff;top:-40px;left:-30px}
+.o2{width:260px;height:260px;background:#2979ff;bottom:-50px;right:-40px}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35)}
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}
+.card{width:100%;max-width:380px;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#00e5ff,#2979ff);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 22px rgba(0,229,255,.4)}
+h1{font-size:22px;text-align:center;font-weight:800;letter-spacing:.3px}
+.sub{font-size:13px;text-align:center;color:rgba(255,255,255,.72);line-height:1.4}
+.inp{width:100%;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.32);color:#fff;font-size:16px;outline:none}
+.inp::placeholder{color:rgba(255,255,255,.45)}
+.btn{width:100%;padding:14px;border-radius:14px;border:none;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#00e5ff,#2979ff);color:#fff;box-shadow:0 4px 18px rgba(0,229,255,.35);transition:transform .1s}
+.btn:active{transform:scale(.97)}
+#toast{position:fixed;top:14px;left:14px;right:14px;padding:13px 16px;border-radius:16px;background:rgba(12,22,42,.95);border:1px solid #00e5ff;color:#fff;font-size:14px;z-index:50;display:none;box-shadow:0 8px 25px rgba(0,0,0,.6)}
+#app{position:fixed;inset:0;display:none;flex-direction:column;z-index:10}
+header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.15);border-radius:0 0 22px 22px}
+.uinfo{display:flex;align-items:center;gap:10px}
+.ava{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#00e5ff,#2979ff);flex-shrink:0}
+.ibtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:12px;padding:7px 12px;font-size:17px;font-weight:700;cursor:pointer}
+.ibtn:active{background:rgba(255,255,255,.25)}
+#clist{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.empty{text-align:center;color:rgba(255,255,255,.6);margin-top:45px;font-size:14px;line-height:1.5;padding:0 20px}
+.citem{padding:12px 14px;border-radius:18px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.citem:active{background:rgba(255,255,255,.16)}
+.cmeta{flex:1;overflow:hidden}
+.cname{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.ctime{font-size:11px;color:#00e5ff;font-weight:400}
+.clast{font-size:13px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#chatview{position:fixed;inset:0;display:none;flex-direction:column;z-index:15;background:rgba(7,12,24,.84);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.38;word-wrap:break-word}
+.me{align-self:flex-end;background:linear-gradient(135deg,rgba(0,229,255,.35),rgba(41,121,255,.5));border:1px solid rgba(0,229,255,.45);border-bottom-right-radius:4px}
+.sys{align-self:center;background:rgba(255,255,255,.08);font-size:12px;color:rgba(255,255,255,.72);padding:6px 12px;border-radius:12px;text-align:center}
+.tm{display:block;font-size:10px;color:rgba(255,255,255,.65);text-align:right;margin-top:4px}
+footer{padding:10px;display:flex;gap:8px;border-top:1px solid rgba(255,255,255,.15)}
+#send{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:linear-gradient(135deg,#00e5ff,#2979ff);color:#fff;font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0}
+#send:active{transform:scale(.94)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+</style>
+</head>
+<body>
+
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div id="toast"></div>
+
+<div id="auth">
+  <div class="card glass" id="stepPhone">
+    <div class="logo">✈️</div>
+    <h1>TeleGlass SMS</h1>
+    <p class="sub">Введите свой номер телефона, чтобы получить код подтверждения</p>
+    <input type="tel" id="myPhone" class="inp" placeholder="+7 900 000-00-00" value="+7">
+    <input type="text" id="myNick" class="inp" placeholder="Ваше имя (например, Алекс)">
+    <button type="button" class="btn" id="getCodeBtn">Получить код</button>
+  </div>
+
+  <div class="card glass" id="stepCode" style="display:none">
+    <div class="logo">🔐</div>
+    <h1>Проверка номера</h1>
+    <p class="sub" id="codeHint">Мы отправили 5-значный код подтверждения</p>
+    <input type="number" id="codeInp" class="inp" placeholder="Введите код" style="text-align:center;font-size:20px;letter-spacing:4px">
+    <button type="button" class="btn" id="verifyBtn">Войти в мессенджер</button>
+  </div>
+</div>
+
+<div id="app">
+  <header class="glass">
+    <div class="uinfo">
+      <div class="ava" id="uAva">Я</div>
+      <div>
+        <div style="font-weight:700;font-size:15px" id="uName">Профиль</div>
+        <div style="font-size:12px;color:#00e5ff" id="uPhone">+7...</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ibtn" id="addContactBtn">＋</button>
+      <button type="button" class="ibtn" id="logoutBtn">🚪</button>
+    </div>
+  </header>
+  <div id="clist"></div>
+</div>
+
+<div id="chatview">
+  <header class="glass">
+    <div class="uinfo">
+      <button type="button" class="ibtn" id="backBtn">◀</button>
+      <div class="ava" id="cAva">К</div>
+      <div>
+        <div style="font-weight:700;font-size:15px" id="cName">Контакт</div>
+        <div style="font-size:12px;color:#00e5ff" id="cNum">+7...</div>
+      </div>
+    </div>
+    <button type="button" class="ibtn" id="delChatBtn" title="Удалить чат">🗑️</button>
+  </header>
+  <div id="msgs"></div>
+  <footer class="glass">
+    <input type="text" id="inp" class="inp" placeholder="Сообщение..." autocomplete="off">
+    <button type="button" id="send">➤</button>
+  </footer>
+</div>
+
+<div id="modal">
+  <div class="card glass">
+    <h1 style="font-size:18px">Новый контакт</h1>
+    <input type="text" id="newName" class="inp" placeholder="Имя (например, Дима)">
+    <input type="tel" id="newPhone" class="inp" placeholder="Номер (+79991234567)" value="+7">
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn" style="background:rgba(255,255,255,.15);box-shadow:none" id="cancelAdd">Отмена</button>
+      <button type="button" class="btn" id="saveAdd">Создать чат</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let profile = JSON.parse(localStorage.getItem('tg_prof') || 'null');
+let contacts = JSON.parse(localStorage.getItem('tg_cont') || '[]');
+let history = JSON.parse(localStorage.getItem('tg_hist') || '{}');
+let genCode = '';
+let activePhone = null;
+
+function notify(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function() { t.style.display = 'none'; }, 5500);
+}
+
+function nowTime() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function startApp(p) {
+  profile = p;
+  localStorage.setItem('tg_prof', JSON.stringify(p));
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('uName').textContent = p.name;
+  document.getElementById('uPhone').textContent = p.phone;
+  document.getElementById('uAva').textContent = p.name.slice(0, 1).toUpperCase();
+  renderContacts();
+}
+
+if (profile) startApp(profile);
+
+document.getElementById('getCodeBtn').onclick = function() {
+  const ph = document.getElementById('myPhone').value.trim();
+  if (ph.length < 7) { notify('Введите корректный номер телефона'); return; }
+  genCode = String(Math.floor(10000 + Math.random() * 90000));
+  document.getElementById('stepPhone').style.display = 'none';
+  document.getElementById('stepCode').style.display = 'flex';
+  document.getElementById('codeHint').textContent = 'Код отправлен на номер ' + ph;
+  notify('📩 SMS-код для входа в TeleGlass: ' + genCode);
+};
+
+document.getElementById('verifyBtn').onclick = function() {
+  const val = document.getElementById('codeInp').value.trim();
+  if (val !== genCode) { notify('Неверный код! Попробуйте ещё раз.'); return; }
+  const ph = document.getElementById('myPhone').value.trim();
+  const nm = document.getElementById('myNick').value.trim() || 'Пользователь';
+  startApp({ phone: ph, name: nm });
+};
+
+document.getElementById('logoutBtn').onclick = function() {
+  localStorage.removeItem('tg_prof');
+  location.reload();
+};
+
+Используйте код с осторожностью.
+document.getElementById('addContactBtn').onclick = function() {
+document.getElementById('newName').value = '';
+document.getElementById('newPhone').value = '+7';
+document.getElementById('modal').style.display = 'flex';
+};
+document.getElementById('cancelAdd').onclick = function() {
+document.getElementById('modal').style.display = 'none';
+};
+document.getElementById('saveAdd').onclick = function() {
+const name = document.getElementById('newName').value.trim();
+const phone = document.getElementById('newPhone').value.replace(/[^+\d]/g, '');
+if (!name || phone.length < 7) { notify('Укажите имя и правильный номер'); return; }
+if (!contacts.some(function(x) { return x.phone === phone; })) {
+contacts.unshift({ name: name, phone: phone });
+localStorage.setItem('tg_cont', JSON.stringify(contacts));
+}
+document.getElementById('modal').style.display = 'none';
+renderContacts();
+openChat(phone);
+};
+function renderContacts() {
+const list = document.getElementById('clist');
+list.innerHTML = '';
+if (!contacts.length) {
+const empty = document.createElement('div');
+empty.className = 'empty';
+empty.innerHTML = 'Пока нет диалогов.
+Нажмите ＋ сверху, чтобы добавить контакт по номеру телефона.';
+list.appendChild(empty);
+return;
+}
+for (let i = 0; i < contacts.length; i++) {
+const c = contacts[i];
+const msgs = history[c.phone] || [];
+const last = msgs.length ? msgs[msgs.length - 1].text : c.phone;
+const tm = msgs.length ? msgs[msgs.length - 1].time : '';
+const item = document.createElement('div');
+item.className = 'citem glass';
+const ava = document.createElement('div');
+ava.className = 'ava';
+ava.textContent = c.name.slice(0, 1).toUpperCase();
+const meta = document.createElement('div');
+meta.className = 'cmeta';
+const top = document.createElement('div');
+top.className = 'cname';
+const nSpan = document.createElement('span');
+nSpan.textContent = c.name;
+const tSpan = document.createElement('span');
+tSpan.className = 'ctime';
+tSpan.textContent = tm;
+top.appendChild(nSpan);
+top.appendChild(tSpan);
+const bot = document.createElement('div');
+bot.className = 'clast';
+bot.textContent = last;
+meta.appendChild(top);
+meta.appendChild(bot);
+item.appendChild(ava);
+item.appendChild(meta);
+item.onclick = function() { openChat(c.phone); };
+list.appendChild(item);
+}
+}
+function openChat(phone) {
+activePhone = phone;
+const c = contacts.find(function(x) { return x.phone === phone; });
+document.getElementById('cName').textContent = c ? c.name : phone;
+document.getElementById('cNum').textContent = phone;
+document.getElementById('cAva').textContent = (c ? c.name : '#').slice(0, 1).toUpperCase();
+document.getElementById('chatview').style.display = 'flex';
+renderMsgs();
+}
+document.getElementById('backBtn').onclick = function() {
+document.getElementById('chatview').style.display = 'none';
+activePhone = null;
+renderContacts();
+};
+document.getElementById('delChatBtn').onclick = function() {
+if (!activePhone) return;
+delete history[activePhone];
+contacts = contacts.filter(function(x) { return x.phone !== activePhone; });
+localStorage.setItem('tg_hist', JSON.stringify(history));
+localStorage.setItem('tg_cont', JSON.stringify(contacts));
+document.getElementById('chatview').style.display = 'none';
+activePhone = null;
+renderContacts();
+};
+function renderMsgs() {
+const box = document.getElementById('msgs');
+box.innerHTML = '';
+const hint = document.createElement('div');
+hint.className = 'sys';
+hint.textContent = 'Сообщения передаются напрямую в SMS без видимых ссылок';
+box.appendChild(hint);
+const msgs = history[activePhone] || [];
+for (let i = 0; i < msgs.length; i++) {
+const d = document.createElement('div');
+d.className = 'msg me';
+d.textContent = msgs[i].text;
+const s = document.createElement('span');
+s.className = 'tm';
+s.textContent = msgs[i].time + ' ✓✓';
+d.appendChild(s);
+box.appendChild(d);
+}
+box.scrollTop = box.scrollHeight;
+}
+function triggerRealSMS(phone, text) {
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+const sep = isIOS ? '&' : '?';
+window.location.href = 'sms:' + phone + sep + 'body=' + encodeURIComponent(text);
+}
+function sendMsg() {
+const inp = document.getElementById('inp');
+const txt = inp.value.trim();
+if (!txt || !activePhone) return;
+inp.value = '';
+if (!history[activePhone]) history[activePhone] = [];
+history[activePhone].push({ text: txt, time: nowTime() });
+localStorage.setItem('tg_hist', JSON.stringify(history));
+renderMsgs();
+triggerRealSMS(activePhone, txt);
+}
+document.getElementById('send').onclick = sendMsg;
+document.getElementById('inp').onkeydown = function(e) { if (e.key === 'Enter') sendMsg(); };
+
+
